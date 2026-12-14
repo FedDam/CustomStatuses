@@ -183,6 +183,134 @@ class CustomStatusesPlugin extends MantisPlugin {
         }
     }
 
+    // =========================================================================
+    // Workflow (status_enum_workflow) and position
+    // =========================================================================
+
+    /** All projects plus every project with its own workflow. */
+    public static function workflow_projects() {
+        $t_projects = array( ALL_PROJECTS );
+        $t_result = db_query(
+            'SELECT DISTINCT project_id FROM ' . db_get_table( 'config' )
+            . ' WHERE config_id = ' . db_param() . ' AND user_id = ' . db_param() . ' AND project_id <> ' . db_param(),
+            array( 'status_enum_workflow', NO_USER, ALL_PROJECTS )
+        );
+        while ( $t_row = db_fetch_array( $t_result ) ) {
+            $t_projects[] = (int) $t_row['project_id'];
+        }
+        return $t_projects;
+    }
+
+    /** An empty workflow means every transition is allowed: then there is nothing to configure. */
+    public static function workflow_is_free() {
+        $t_workflow = config_get( 'status_enum_workflow', array(), NO_USER, ALL_PROJECTS );
+        return empty( $t_workflow );
+    }
+
+    /** array( 'from' => values that lead to the status, 'to' => values reachable from it ), on all projects. */
+    public static function transitions( $p_value ) {
+        $t_workflow = config_get( 'status_enum_workflow', array(), NO_USER, ALL_PROJECTS );
+        $t_from = array();
+        foreach ( $t_workflow as $t_source => $t_targets ) {
+            if ( in_array( (int) $p_value, array_map( 'intval', MantisEnum::getValues( $t_targets ) ), true ) ) {
+                $t_from[] = (int) $t_source;
+            }
+        }
+        $t_to = isset( $t_workflow[ $p_value ] ) ? array_map( 'intval', MantisEnum::getValues( $t_workflow[ $p_value ] ) ) : array();
+        return array( 'from' => $t_from, 'to' => $t_to );
+    }
+
+    /**
+     * Sets the transitions of one status in every workflow (all projects and projects with their own).
+     * Transitions between other statuses are left as they are. With $p_from = $p_to = array() the status is
+     * taken out of the workflow (used when it is deleted).
+     */
+    public static function set_transitions( $p_value, array $p_from, array $p_to ) {
+        $p_value = (int) $p_value;
+        foreach ( self::workflow_projects() as $t_project_id ) {
+            $t_workflow = config_get( 'status_enum_workflow', array(), NO_USER, $t_project_id );
+            if ( empty( $t_workflow ) && $t_project_id !== ALL_PROJECTS ) {
+                continue;
+            }
+            $t_names = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string', null, NO_USER, $t_project_id ) );
+
+            # Every source status: add or remove the transition towards this status.
+            foreach ( $t_names as $t_source => $t_name ) {
+                if ( (int) $t_source === $p_value ) {
+                    continue;
+                }
+                $t_targets = isset( $t_workflow[ $t_source ] )
+                    ? MantisEnum::getAssocArrayIndexedByValues( $t_workflow[ $t_source ] ) : array();
+                if ( in_array( (int) $t_source, $p_from, true ) && isset( $t_names[ $p_value ] ) ) {
+                    $t_targets[ $p_value ] = $t_names[ $p_value ];
+                } else {
+                    unset( $t_targets[ $p_value ] );
+                }
+                ksort( $t_targets );
+                if ( empty( $t_targets ) ) {
+                    unset( $t_workflow[ $t_source ] );
+                } else {
+                    $t_workflow[ $t_source ] = self::enum_string( $t_targets );
+                }
+            }
+
+            # The status itself: where it can go.
+            $t_targets = array();
+            foreach ( $p_to as $t_target ) {
+                if ( isset( $t_names[ $t_target ] ) && (int) $t_target !== $p_value ) {
+                    $t_targets[ (int) $t_target ] = $t_names[ $t_target ];
+                }
+            }
+            ksort( $t_targets );
+            if ( empty( $t_targets ) ) {
+                unset( $t_workflow[ $p_value ] );
+            } else {
+                $t_workflow[ $p_value ] = self::enum_string( $t_targets );
+            }
+
+            ksort( $t_workflow );
+            config_set( 'status_enum_workflow', $t_workflow, NO_USER, $t_project_id );
+        }
+    }
+
+    /**
+     * Free value right after $p_after_value (halfway to the next status), or null if there is no room.
+     * The value decides the order of statuses and whether a status counts as resolved.
+     */
+    public static function value_after( $p_after_value ) {
+        $t_used = array();
+        foreach ( self::target_projects() as $t_project_id ) {
+            $t_used += MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string', null, NO_USER, $t_project_id ) );
+        }
+        $t_values = array_map( 'intval', array_keys( $t_used ) );
+        sort( $t_values );
+        $t_next = 1000;
+        foreach ( $t_values as $t_v ) {
+            if ( $t_v > $p_after_value ) {
+                $t_next = $t_v;
+                break;
+            }
+        }
+        $t_value = (int) floor( ( $p_after_value + $t_next ) / 2 );
+        return ( $t_value > $p_after_value && $t_value < $t_next && $t_value <= 999 ) ? $t_value : null;
+    }
+
+    /** Internal code from the displayed name: "Da testare (cliente)" -> "da_testare_cliente". */
+    public static function code_from_label( $p_label ) {
+        $t_code = strtolower( $p_label );
+        if ( function_exists( 'iconv' ) ) {
+            $t_ascii = @iconv( 'UTF-8', 'ASCII//TRANSLIT', $t_code );
+            if ( $t_ascii !== false ) {
+                $t_code = strtolower( $t_ascii );
+            }
+        }
+        $t_code = trim( preg_replace( '/[^a-z0-9]+/', '_', $t_code ), '_' );
+        if ( $t_code === '' || !preg_match( '/^[a-z]/', $t_code ) ) {
+            $t_code = 'stato_' . $t_code;
+        }
+        return substr( $t_code, 0, 60 );
+    }
+
     /** Tickets currently in the given status (a status in use cannot be deleted). */
     public static function bugs_in_status( $p_value ) {
         $t_result = db_query( 'SELECT COUNT(*) FROM ' . db_get_table( 'bug' ) . ' WHERE status = ' . db_param(),
