@@ -24,6 +24,7 @@ class CustomStatusesPlugin extends MantisPlugin {
         $this->page        = 'config';
         $this->author      = 'Federico D\'Amico';
         $this->contact     = '';
+        $this->url         = 'https://github.com/FedDam/CustomStatuses';
     }
 
     public function schema() {
@@ -309,6 +310,64 @@ class CustomStatusesPlugin extends MantisPlugin {
             $t_code = 'stato_' . $t_code;
         }
         return substr( $t_code, 0, 60 );
+    }
+
+    // =========================================================================
+    // Helpers of the configuration pages
+    // =========================================================================
+
+    public static function find( $p_id ) {
+        foreach ( CustomStatusesPlugin::all_statuses() as $t_row ) {
+            if ( (int) $t_row['id'] === (int) $p_id ) {
+                return $t_row;
+            }
+        }
+        return null;
+    }
+
+    /** #rrggbb for the color picker (MantisBT colors may be names or #rgb). */
+    public static function hex( $p_color ) {
+        if ( preg_match( '/^#[0-9a-fA-F]{6}$/', $p_color ) ) {
+            return strtolower( $p_color );
+        }
+        if ( preg_match( '/^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/', $p_color, $m ) ) {
+            return strtolower( '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3] );
+        }
+        return '#ffffff';
+    }
+
+    /** Black or white text, whichever reads better on the given background. */
+    public static function text_color( $p_hex ) {
+        $t_hex = ltrim( self::hex( $p_hex ), '#' );
+        $t_luma = 0.299 * hexdec( substr( $t_hex, 0, 2 ) ) + 0.587 * hexdec( substr( $t_hex, 2, 2 ) ) + 0.114 * hexdec( substr( $t_hex, 4, 2 ) );
+        return $t_luma > 150 ? '#222' : '#fff';
+    }
+
+    /** A status drawn as a pill in its own color. */
+    public static function pill( $p_value, $p_label ) {
+        $t_bg = self::hex( get_status_color( $p_value, null, ALL_PROJECTS ) );
+        return '<span class="cs-pill" data-status="' . (int) $p_value . '" style="background:' . $t_bg . ';color:'
+            . self::text_color( $t_bg ) . '">' . string_html_specialchars( $p_label ) . '</span>';
+    }
+
+    /** Name in use by any status (on all projects and on projects with their own list)? */
+    public static function name_used( $p_name ) {
+        foreach ( CustomStatusesPlugin::target_projects() as $t_project_id ) {
+            $t_enum = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string', null, NO_USER, $t_project_id ) );
+            if ( in_array( $p_name, $t_enum, true ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Status values posted as checkboxes. */
+    public static function values( $p_field ) {
+        return array_map( 'intval', gpc_get_int_array( $p_field, array() ) );
+    }
+
+    public static function redirect( $p_query ) {
+        print_header_redirect( plugin_page( 'config', true ) . $p_query );
     }
 
     /** Tickets currently in the given status (a status in use cannot be deleted). */
