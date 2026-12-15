@@ -19,5 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Labels and texts for new statuses (change-status page title and button, email title); default texts for
   configured statuses that lack them.
 - Values and codes are checked against every project with its own status list.
+- Texts in English, Italian, French, German, Spanish, Portuguese (Brazil and Portugal), Dutch, Polish, Russian, Turkish,
+  Chinese (simplified), Japanese and Korean; other languages show the English texts.
 - Compatible with MantisBT 2.0.0 and later; actions in `pages/config_update.php`, form tokens `plugin_CustomStatuses_*`.
 - License (GPL-2.0), English README (Italian in `README.it.md`).
