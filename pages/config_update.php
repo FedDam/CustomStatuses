@@ -63,6 +63,34 @@ if ( $t_action === 'add' || $t_action === 'update' ) {
     CustomStatusesPlugin::redirect( '&msg=saved' );
 }
 
+# A status MantisBT already has: its name can be changed (and put back), and its color.
+if ( $t_action === 'system_update' || $t_action === 'system_reset' ) {
+    form_security_validate( 'plugin_CustomStatuses_system' );
+    $t_value = gpc_get_int( 'value', 0 );
+    $t_label = trim( gpc_get_string( 'label', '' ) );
+    $t_color = trim( gpc_get_string( 'color', '' ) );
+    form_security_purge( 'plugin_CustomStatuses_system' );
+    $t_enum = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string', null, NO_USER, ALL_PROJECTS ) );
+    if ( !isset( $t_enum[ $t_value ] ) ) {
+        CustomStatusesPlugin::redirect( '' );
+    }
+    if ( $t_action === 'system_reset' ) {
+        CustomStatusesPlugin::set_override( $t_value, null );
+        CustomStatusesPlugin::redirect( '&msg=saved' );
+    }
+    if ( $t_label === '' || strpbrk( $t_label, ',:' ) !== false ) {
+        session_set( 'customstatuses_form', array( 'label' => $t_label, 'color' => $t_color, 'place' => 'position', 'after' => 0, 'status_value' => '', 'from' => array(), 'to' => array() ) );
+        CustomStatusesPlugin::redirect( '&err=error_label&system=' . $t_value );
+    }
+    CustomStatusesPlugin::set_override( $t_value, $t_label );
+    if ( preg_match( '/^#[0-9a-fA-F]{6}$/', $t_color )
+        && CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) !== strtolower( $t_color ) ) {
+        db_query( 'UPDATE ' . plugin_table( 'status' ) . ' SET color = ' . db_param() . ' WHERE value = ' . db_param(), array( $t_color, $t_value ) );
+        CustomStatusesPlugin::set_color( $t_value, $t_color );
+    }
+    CustomStatusesPlugin::redirect( '&msg=saved' );
+}
+
 if ( $t_action === 'colors' ) {
     # One save for the colors of every status, also the ones defined in MantisBT's configuration.
     form_security_validate( 'plugin_CustomStatuses_colors' );

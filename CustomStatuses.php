@@ -39,6 +39,13 @@ class CustomStatusesPlugin extends MantisPlugin {
                 array( 'mysql' => 'DEFAULT CHARSET=utf8' )
             ) ),
             array( 'CreateIndexSQL', array( 'idx_customstatuses_value', plugin_table( 'status' ), 'value', array( 'UNIQUE' ) ) ),
+            # Names given to statuses that MantisBT already has (they keep their code, ID, position and workflow).
+            array( 'CreateTableSQL', array(
+                plugin_table( 'override' ),
+                "value  I       NOTNULL PRIMARY,
+                 label  C(128)  NOTNULL",
+                array( 'mysql' => 'DEFAULT CHARSET=utf8' )
+            ) ),
         );
     }
 
@@ -73,10 +80,25 @@ class CustomStatusesPlugin extends MantisPlugin {
             ? MantisEnum::getAssocArrayIndexedByValues( $g_lang_strings[ $p_lang ]['status_enum_string'] )
             : array();
 
-        foreach ( $p_statuses as $t_status ) {
+        # Names given to statuses MantisBT already has: same treatment, they only change what is shown.
+        $t_renamed = array();
+        foreach ( self::overrides() as $t_value => $t_label ) {
+            $t_renamed[] = array( 'value' => $t_value, 'label' => $t_label, 'name' => MantisEnum::getLabel( config_get( 'status_enum_string' ), $t_value ) );
+        }
+        # Two statuses can share one code (65 and 76 on some instances): the strings MantisBT looks up by code
+        # (button, title, e-mail) are one per code, so a rename must not write them or it would rename the other too.
+        $t_codes = array_count_values( MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string' ) ) );
+        foreach ( array_merge( $t_renamed, $p_statuses ) as $t_status ) {
+            if ( $t_status['name'] === '' ) {
+                continue;
+            }
             $t_label = $t_status['label'];
+            $t_shared_code = isset( $t_codes[ $t_status['name'] ] ) && $t_codes[ $t_status['name'] ] > 1;
             $t_key   = str_replace( ' ', '_', $t_status['name'] );
             $t_localized[ (int) $t_status['value'] ] = $t_label;
+            if ( $t_shared_code ) {
+                continue;
+            }
             $g_lang_strings[ $p_lang ][ $t_key . '_bug_title' ]  = ( $t_italian ? 'Passa a ' : 'Change to ' ) . $t_label;
             $g_lang_strings[ $p_lang ][ $t_key . '_bug_button' ] = $t_label;
             $g_lang_strings[ $p_lang ][ 'email_notification_title_for_status_bug_' . $t_key ] = $t_italian
@@ -111,6 +133,23 @@ class CustomStatusesPlugin extends MantisPlugin {
     // =========================================================================
     // Data and MantisBT configuration (used by pages/config.php)
     // =========================================================================
+
+    /** value => name chosen by the admin for a status MantisBT already has. */
+    public static function overrides() {
+        $t_out = array();
+        $t_result = db_query( 'SELECT value, label FROM ' . plugin_table( 'override', 'CustomStatuses' ) );
+        while ( $t_row = db_fetch_array( $t_result ) ) {
+            $t_out[ (int) $t_row['value'] ] = $t_row['label'];
+        }
+        return $t_out;
+    }
+
+    public static function set_override( $p_value, $p_label ) {
+        db_query( 'DELETE FROM ' . plugin_table( 'override' ) . ' WHERE value = ' . db_param(), array( (int) $p_value ) );
+        if ( $p_label !== null ) {
+            db_query( 'INSERT INTO ' . plugin_table( 'override' ) . ' ( value, label ) VALUES ( ' . db_param() . ', ' . db_param() . ' )', array( (int) $p_value, $p_label ) );
+        }
+    }
 
     public static function all_statuses() {
         $t_result = db_query( 'SELECT id, value, name, label, color FROM ' . plugin_table( 'status', 'CustomStatuses' )

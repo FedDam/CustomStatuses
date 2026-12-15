@@ -25,6 +25,11 @@ $t_enum     = MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum
 $t_resolved = (int) config_get( 'bug_resolved_status_threshold', null, NO_USER, ALL_PROJECTS );
 $t_free     = CustomStatusesPlugin::workflow_is_free();
 $t_edit     = CustomStatusesPlugin::find( gpc_get_int( 'status_id', 0 ) );
+$t_system   = gpc_get_int( 'system', 0 );   # a status MantisBT already has, being renamed
+if ( !isset( $t_enum[ $t_system ] ) || isset( $t_custom[ $t_system ] ) ) {
+    $t_system = 0;
+}
+$t_overrides = CustomStatusesPlugin::overrides();
 $t_trans    = $t_edit ? CustomStatusesPlugin::transitions( (int) $t_edit['value'] ) : array( 'from' => array(), 'to' => array() );
 
 # After an error the form comes back as the user left it.
@@ -60,7 +65,7 @@ layout_page_header( plugin_lang_get( 'plugin_name' ) );
 layout_page_begin();
 print_manage_menu( 'manage_plugin_page.php' );
 ?>
-<link rel="stylesheet" href="<?php echo string_attribute( plugin_file( 'customstatuses.css' ) ) ?>">
+<link rel="stylesheet" href="<?php echo string_attribute( plugin_file( 'customstatuses.css' ) . '&v=' . filemtime( dirname( __DIR__ ) . '/files/customstatuses.css' ) ) ?>">
 
 <div class="col-md-12 col-xs-12 cs-page">
 
@@ -73,6 +78,66 @@ print_manage_menu( 'manage_plugin_page.php' );
     <div class="alert alert-success"><?php echo plugin_lang_get( 'msg_' . $t_msg ) ?></div>
     <?php endif ?>
 
+    <!-- Statuses and colors -->
+    <div class="col-md-12 col-xs-12 cs-wide">
+    <div class="space-10"></div>
+    <div class="widget-box widget-color-blue2">
+        <div class="widget-header widget-header-small">
+            <h4 class="widget-title lighter"><?php echo plugin_lang_get( 'statuses_title' ) ?></h4>
+            <div class="widget-toolbar no-border">
+                <button type="button" class="btn btn-xs btn-white btn-success cs-open-modal"><?php echo plugin_lang_get( 'add_title' ) ?></button>
+            </div>
+        </div>
+        <div class="widget-body"><div class="widget-main no-padding">
+            <form id="customstatuses-colors" method="post" action="<?php echo plugin_page( 'config_update' ) ?>">
+                <?php echo form_security_field( 'plugin_CustomStatuses_colors' ) ?>
+                <input type="hidden" name="action" value="colors">
+            </form>
+            <table class="table table-condensed table-hover cs-table">
+                <tbody>
+                <?php foreach ( $t_enum as $t_value => $t_name ): ?>
+                    <?php $t_row = isset( $t_custom[ $t_value ] ) ? $t_custom[ $t_value ] : null; ?>
+                    <tr<?php echo ( $t_edit && (int) $t_edit['value'] === (int) $t_value ) ? ' class="info"' : '' ?>>
+                        <td class="cs-id" title="<?php echo string_attribute( plugin_lang_get( 'col_id' ) ) ?>"><span class="cs-muted">#<?php echo (int) $t_value ?></span></td>
+                        <td class="cs-slug" title="<?php echo string_attribute( plugin_lang_get( 'col_slug' ) ) ?>"><code><?php echo string_html_specialchars( $t_name ) ?></code></td>
+                        <td><?php echo CustomStatusesPlugin::pill( $t_value, $t_labels[ $t_value ] ) ?>
+                            <?php if ( isset( $t_shared[ $t_value ] ) ): ?>
+                                <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'shared_color' ),
+                                    string_html_specialchars( implode( ', ', $t_shared[ $t_value ] ) ) ) ?></div>
+                            <?php endif ?></td>
+                        <td class="cs-color"><input type="color" form="customstatuses-colors" data-status="<?php echo (int) $t_value ?>" data-code="<?php echo string_attribute( $t_name ) ?>"
+                                   name="colors[<?php echo (int) $t_value ?>]" title="<?php echo string_attribute( plugin_lang_get( 'col_color' ) ) ?>"
+                                   value="<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) ) ?>"></td>
+                        <td class="cs-actions">
+                        <?php if ( isset( $t_overrides[ $t_value ] ) ): ?><span class="cs-muted" title="<?php echo string_attribute( plugin_lang_get( 'renamed' ) ) ?>">✎</span><?php endif ?>
+                        <?php if ( $t_row ): ?>
+                            <a class="btn btn-xs btn-white btn-primary" href="<?php echo string_attribute( $t_page . '&status_id=' . (int) $t_row['id'] ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
+                            <form method="post" action="<?php echo plugin_page( 'config_update' ) ?>" class="cs-inline cs-confirm"
+                                  data-confirm="<?php echo string_attribute( plugin_lang_get( 'confirm_delete' ) ) ?>">
+                                <?php echo form_security_field( 'plugin_CustomStatuses_delete' ) ?>
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="status_id" value="<?php echo (int) $t_row['id'] ?>">
+                                <button type="submit" class="btn btn-xs btn-white btn-danger"><?php echo plugin_lang_get( 'delete' ) ?></button>
+                            </form>
+                        <?php else: ?>
+                            <span class="cs-muted"><?php echo plugin_lang_get( 'system_status' ) ?></span>
+                            <a class="btn btn-xs btn-white btn-primary" href="<?php echo string_attribute( $t_page . '&system=' . (int) $t_value ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
+                        <?php endif ?>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+            <div class="widget-toolbox padding-8 clearfix">
+                <span class="cs-muted"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
+                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
+            </div>
+        </div></div>
+    </div>
+    </div>
+
+
+    <div class="col-md-12 col-xs-12"><div class="space-10"></div>
     <!-- The life of a ticket, in order: open statuses, then resolved ones -->
     <div class="space-10"></div>
     <div class="widget-box widget-color-blue2">
@@ -89,63 +154,42 @@ print_manage_menu( 'manage_plugin_page.php' );
             <?php endforeach ?>
         </div></div>
     </div>
+    </div>
 
-    <div class="row">
-    <!-- Statuses and colors -->
-    <div class="col-md-6 col-xs-12">
-    <div class="space-10"></div>
-    <div class="widget-box widget-color-blue2">
-        <div class="widget-header widget-header-small">
-            <h4 class="widget-title lighter"><?php echo plugin_lang_get( 'statuses_title' ) ?></h4>
-        </div>
-        <div class="widget-body"><div class="widget-main no-padding">
-            <form id="customstatuses-colors" method="post" action="<?php echo plugin_page( 'config_update' ) ?>">
-                <?php echo form_security_field( 'plugin_CustomStatuses_colors' ) ?>
-                <input type="hidden" name="action" value="colors">
+    <!-- New / edit status: a modal. It opens by itself when editing, or when an error brings the form back. -->
+    <div class="modal fade" id="cs-modal" tabindex="-1" role="dialog" data-open="<?php echo ( $t_edit || $t_system || $t_form || $t_err !== '' ) ? '1' : '0' ?>"
+         data-reload="<?php echo ( $t_edit || $t_system || $t_form || $t_err !== '' ) ? '1' : '0' ?>" data-base="<?php echo string_attribute( $t_page ) ?>">
+        <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
+            <button type="button" class="close cs-close-modal" aria-label="Close">&times;</button>
+    <!-- New / edit status -->
+    <?php if ( $t_system ): ?>
+    <div class="widget-box widget-color-orange">
+        <div class="widget-header widget-header-small"><h4 class="widget-title lighter"><?php echo plugin_lang_get( 'edit_title' ) . ': ' . string_html_specialchars( $t_labels[ $t_system ] ) ?> (#<?php echo (int) $t_system ?>)</h4></div>
+        <div class="widget-body"><div class="widget-main">
+            <form method="post" action="<?php echo plugin_page( 'config_update' ) ?>" class="cs-form">
+                <?php echo form_security_field( 'plugin_CustomStatuses_system' ) ?>
+                <input type="hidden" name="value" value="<?php echo (int) $t_system ?>">
+                <div class="cs-step">
+                    <label class="cs-label"><span class="cs-num">1</span> <?php echo plugin_lang_get( 'step_name' ) ?></label>
+                    <div class="cs-row">
+                        <input type="text" name="label" maxlength="128" class="form-control input-sm cs-name" required
+                               value="<?php echo string_attribute( $t_form ? $t_form['label'] : $t_labels[ $t_system ] ) ?>">
+                        <input type="color" name="color" class="cs-new-color" title="<?php echo string_attribute( plugin_lang_get( 'col_color' ) ) ?>"
+                               value="<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_system, null, ALL_PROJECTS ) ) ) ?>">
+                    </div>
+                    <div class="cs-muted"><?php echo plugin_lang_get( 'help_system' ) ?></div>
+                </div>
+                <div class="cs-buttons">
+                    <button type="submit" name="action" value="system_update" class="btn btn-primary btn-sm"><?php echo plugin_lang_get( 'save' ) ?></button>
+                    <?php if ( isset( $t_overrides[ $t_system ] ) ): ?>
+                        <button type="submit" name="action" value="system_reset" formnovalidate class="btn btn-white btn-sm"><?php echo plugin_lang_get( 'restore_name' ) ?></button>
+                    <?php endif ?>
+                    <a class="btn btn-default btn-sm" href="<?php echo string_attribute( $t_page ) ?>"><?php echo plugin_lang_get( 'cancel' ) ?></a>
+                </div>
             </form>
-            <table class="table table-condensed table-hover cs-table">
-                <tbody>
-                <?php foreach ( $t_enum as $t_value => $t_name ): ?>
-                    <?php $t_row = isset( $t_custom[ $t_value ] ) ? $t_custom[ $t_value ] : null; ?>
-                    <tr<?php echo ( $t_edit && (int) $t_edit['value'] === (int) $t_value ) ? ' class="info"' : '' ?>>
-                        <td class="cs-id" title="<?php echo string_attribute( plugin_lang_get( 'col_id' ) ) ?>"><span class="cs-muted">#<?php echo (int) $t_value ?></span></td>
-                        <td><?php echo CustomStatusesPlugin::pill( $t_value, $t_labels[ $t_value ] ) ?>
-                            <?php if ( isset( $t_shared[ $t_value ] ) ): ?>
-                                <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'shared_color' ),
-                                    string_html_specialchars( implode( ', ', $t_shared[ $t_value ] ) ) ) ?></div>
-                            <?php endif ?></td>
-                        <td class="cs-color"><input type="color" form="customstatuses-colors" data-status="<?php echo (int) $t_value ?>" data-code="<?php echo string_attribute( $t_name ) ?>"
-                                   name="colors[<?php echo (int) $t_value ?>]" title="<?php echo string_attribute( plugin_lang_get( 'col_color' ) ) ?>"
-                                   value="<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) ) ?>"></td>
-                        <td class="cs-actions">
-                        <?php if ( $t_row ): ?>
-                            <a class="btn btn-xs btn-white btn-primary" href="<?php echo string_attribute( $t_page . '&status_id=' . (int) $t_row['id'] ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
-                            <form method="post" action="<?php echo plugin_page( 'config_update' ) ?>" class="cs-inline cs-confirm"
-                                  data-confirm="<?php echo string_attribute( plugin_lang_get( 'confirm_delete' ) ) ?>">
-                                <?php echo form_security_field( 'plugin_CustomStatuses_delete' ) ?>
-                                <input type="hidden" name="action" value="delete">
-                                <input type="hidden" name="status_id" value="<?php echo (int) $t_row['id'] ?>">
-                                <button type="submit" class="btn btn-xs btn-white btn-danger"><?php echo plugin_lang_get( 'delete' ) ?></button>
-                            </form>
-                        <?php else: ?>
-                            <span class="cs-muted"><?php echo plugin_lang_get( 'system_status' ) ?></span>
-                        <?php endif ?>
-                        </td>
-                    </tr>
-                <?php endforeach ?>
-                </tbody>
-            </table>
-            <div class="widget-toolbox padding-8 clearfix">
-                <span class="cs-muted"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
-                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
-            </div>
         </div></div>
     </div>
-    </div>
-
-    <!-- New / edit status -->
-    <div class="col-md-6 col-xs-12">
-    <div class="space-10"></div>
+    <?php else: ?>
     <div class="widget-box <?php echo $t_edit ? 'widget-color-orange' : 'widget-color-green' ?>">
         <div class="widget-header widget-header-small">
             <h4 class="widget-title lighter"><?php echo $t_edit
@@ -228,7 +272,8 @@ print_manage_menu( 'manage_plugin_page.php' );
             </form>
         </div></div>
     </div>
-    </div>
+    <?php endif ?>
+        </div></div>
     </div>
 </div>
 <script src="<?php echo string_attribute( plugin_file( 'customstatuses.js' ) . '&v=' . filemtime( dirname( __DIR__ ) . '/files/customstatuses.js' ) ) ?>"></script>

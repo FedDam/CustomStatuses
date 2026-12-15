@@ -5,7 +5,41 @@
         return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#222' : '#fff';
     }
     function paint(el, hex) { el.style.background = hex; el.style.color = textColor(hex); }
+    // The new / edit form lives in a modal (no dependency on bootstrap's plugin: it also works if that is not loaded).
+    function modals() {
+        var modal = document.getElementById('cs-modal');
+        if (!modal) { return; }
+        var backdrop = null;
+        function open() {
+            if (modal.classList.contains('in')) { return; }
+            backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop fade in';
+            document.body.appendChild(backdrop);
+            modal.style.display = 'block';
+            modal.classList.add('in');
+            document.body.classList.add('modal-open');
+            var first = modal.querySelector('input[type=text]');
+            if (first) { first.focus(); }
+        }
+        function close() {
+            modal.classList.remove('in');
+            modal.style.display = 'none';
+            document.body.classList.remove('modal-open');
+            if (backdrop && backdrop.parentNode) { backdrop.parentNode.removeChild(backdrop); }
+            backdrop = null;
+            // Editing or an error came with ?status_id / ?err in the address: go back to the clean page.
+            if (modal.getAttribute('data-reload') === '1') { window.location.href = modal.getAttribute('data-base'); }
+        }
+        var openers = document.querySelectorAll('.cs-open-modal');
+        for (var i = 0; i < openers.length; i++) { openers[i].addEventListener('click', open); }
+        var closers = modal.querySelectorAll('.cs-close-modal');
+        for (var c = 0; c < closers.length; c++) { closers[c].addEventListener('click', close); }
+        modal.addEventListener('mousedown', function (e) { if (e.target === modal) { close(); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('in')) { close(); } });
+        if (modal.getAttribute('data-open') === '1') { open(); }
+    }
     function init() {
+        modals();
         // Colors of existing statuses: every pill of that status follows the picker.
         var pickers = document.querySelectorAll('input[type=color][data-status]');
         for (var i = 0; i < pickers.length; i++) {
