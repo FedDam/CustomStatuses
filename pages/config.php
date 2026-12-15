@@ -128,8 +128,8 @@ print_manage_menu( 'manage_plugin_page.php' );
                 </tbody>
             </table>
             <div class="widget-toolbox padding-8 clearfix">
-                <span class="cs-muted"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
-                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-white btn-round btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
+                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-white btn-round btn-sm"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
+                <span class="cs-muted" style="margin-left:8px"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
             </div>
         </div></div>
     </div>
