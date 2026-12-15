@@ -84,11 +84,10 @@ print_manage_menu( 'manage_plugin_page.php' );
     <div class="widget-box widget-color-blue2">
         <div class="widget-header widget-header-small">
             <h4 class="widget-title lighter"><?php echo plugin_lang_get( 'statuses_title' ) ?></h4>
-            <div class="widget-toolbar no-border">
-                <button type="button" class="btn btn-xs btn-white btn-success cs-open-modal"><?php echo plugin_lang_get( 'add_title' ) ?></button>
-            </div>
         </div>
-        <div class="widget-body"><div class="widget-main no-padding">
+        <div class="widget-body">
+            <div class="widget-toolbox padding-8 clearfix"><button type="button" class="btn btn-success btn-white btn-round btn-sm cs-open-modal"><?php echo plugin_lang_get( 'add_title' ) ?></button></div>
+            <div class="widget-main no-padding">
             <form id="customstatuses-colors" method="post" action="<?php echo plugin_page( 'config_update' ) ?>">
                 <?php echo form_security_field( 'plugin_CustomStatuses_colors' ) ?>
                 <input type="hidden" name="action" value="colors">
@@ -111,17 +110,17 @@ print_manage_menu( 'manage_plugin_page.php' );
                         <td class="cs-actions">
                         <?php if ( isset( $t_overrides[ $t_value ] ) ): ?><span class="cs-muted" title="<?php echo string_attribute( plugin_lang_get( 'renamed' ) ) ?>">✎</span><?php endif ?>
                         <?php if ( $t_row ): ?>
-                            <a class="btn btn-xs btn-white btn-primary" href="<?php echo string_attribute( $t_page . '&status_id=' . (int) $t_row['id'] ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
+                            <a class="btn btn-primary btn-white btn-round btn-xs" href="<?php echo string_attribute( $t_page . '&status_id=' . (int) $t_row['id'] ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
                             <form method="post" action="<?php echo plugin_page( 'config_update' ) ?>" class="cs-inline cs-confirm"
                                   data-confirm="<?php echo string_attribute( plugin_lang_get( 'confirm_delete' ) ) ?>">
                                 <?php echo form_security_field( 'plugin_CustomStatuses_delete' ) ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="status_id" value="<?php echo (int) $t_row['id'] ?>">
-                                <button type="submit" class="btn btn-xs btn-white btn-danger"><?php echo plugin_lang_get( 'delete' ) ?></button>
+                                <button type="submit" class="btn btn-danger btn-white btn-round btn-xs"><?php echo plugin_lang_get( 'delete' ) ?></button>
                             </form>
                         <?php else: ?>
                             <span class="cs-muted"><?php echo plugin_lang_get( 'system_status' ) ?></span>
-                            <a class="btn btn-xs btn-white btn-primary" href="<?php echo string_attribute( $t_page . '&system=' . (int) $t_value ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
+                            <a class="btn btn-primary btn-white btn-round btn-xs" href="<?php echo string_attribute( $t_page . '&system=' . (int) $t_value ) ?>"><?php echo plugin_lang_get( 'edit' ) ?></a>
                         <?php endif ?>
                         </td>
                     </tr>
@@ -130,7 +129,7 @@ print_manage_menu( 'manage_plugin_page.php' );
             </table>
             <div class="widget-toolbox padding-8 clearfix">
                 <span class="cs-muted"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
-                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
+                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-white btn-round btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
             </div>
         </div></div>
     </div>
@@ -180,11 +179,11 @@ print_manage_menu( 'manage_plugin_page.php' );
                     <div class="cs-muted"><?php echo plugin_lang_get( 'help_system' ) ?></div>
                 </div>
                 <div class="cs-buttons">
-                    <button type="submit" name="action" value="system_update" class="btn btn-primary btn-sm"><?php echo plugin_lang_get( 'save' ) ?></button>
+                    <button type="submit" name="action" value="system_update" class="btn btn-primary btn-white btn-round btn-sm"><?php echo plugin_lang_get( 'save' ) ?></button>
                     <?php if ( isset( $t_overrides[ $t_system ] ) ): ?>
-                        <button type="submit" name="action" value="system_reset" formnovalidate class="btn btn-white btn-sm"><?php echo plugin_lang_get( 'restore_name' ) ?></button>
+                        <button type="submit" name="action" value="system_reset" formnovalidate class="btn btn-default btn-white btn-round btn-sm"><?php echo plugin_lang_get( 'restore_name' ) ?></button>
                     <?php endif ?>
-                    <a class="btn btn-default btn-sm" href="<?php echo string_attribute( $t_page ) ?>"><?php echo plugin_lang_get( 'cancel' ) ?></a>
+                    <a class="btn btn-default btn-white btn-round btn-sm" href="<?php echo string_attribute( $t_page ) ?>"><?php echo plugin_lang_get( 'cancel' ) ?></a>
                 </div>
             </form>
         </div></div>
@@ -266,8 +265,8 @@ print_manage_menu( 'manage_plugin_page.php' );
                 </div>
 
                 <div class="cs-buttons">
-                    <input type="submit" class="btn btn-primary btn-sm" value="<?php echo plugin_lang_get( $t_edit ? 'save' : 'add' ) ?>">
-                    <?php if ( $t_edit ): ?><a class="btn btn-default btn-sm" href="<?php echo string_attribute( $t_page ) ?>"><?php echo plugin_lang_get( 'cancel' ) ?></a><?php endif ?>
+                    <input type="submit" class="btn btn-primary btn-white btn-round btn-sm" value="<?php echo plugin_lang_get( $t_edit ? 'save' : 'add' ) ?>">
+                    <?php if ( $t_edit ): ?><a class="btn btn-default btn-white btn-round btn-sm" href="<?php echo string_attribute( $t_page ) ?>"><?php echo plugin_lang_get( 'cancel' ) ?></a><?php endif ?>
                 </div>
             </form>
         </div></div>

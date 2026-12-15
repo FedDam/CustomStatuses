@@ -31,3 +31,4 @@
 #cs-modal .cs-close-modal { position: absolute; right: 12px; top: 6px; z-index: 5; font-size: 26px; background: transparent; border: 0; color: #fff; opacity: .9; cursor: pointer; }
 #cs-modal .widget-box { margin: 0; }
 #cs-modal { overflow-y: auto; }
+.cs-wide .widget-toolbox .btn { margin-right: 6px; }
