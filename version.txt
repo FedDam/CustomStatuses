@@ -1,0 +1,3 @@
+Version: 1.0.0 #
+Devurl: https://github.com/FedDam/CustomStatuses/blob/main/version.txt #
+Location: https://github.com/FedDam/CustomStatuses/releases/latest/download/CustomStatuses.zip #
