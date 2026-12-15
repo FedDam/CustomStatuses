@@ -49,7 +49,9 @@ $t_in_value = $t_form ? $t_form['status_value'] : '';
 
 $t_labels = array();
 foreach ( $t_enum as $t_value => $t_name ) {
-    $t_labels[ $t_value ] = get_enum_element( 'status', $t_value );
+    # The plugin knows the names it set: no need to trust the language strings, which this page may have reloaded.
+    $t_labels[ $t_value ] = isset( $t_custom[ $t_value ] ) ? $t_custom[ $t_value ]['label']
+        : ( isset( $t_overrides[ $t_value ] ) ? $t_overrides[ $t_value ] : get_enum_element( 'status', $t_value ) );
 }
 # MantisBT keys colors by the status code: statuses sharing a code share the color too.
 $t_shared = array();
@@ -88,10 +90,6 @@ print_manage_menu( 'manage_plugin_page.php' );
         <div class="widget-body">
             <div class="widget-toolbox padding-8 clearfix"><button type="button" class="btn btn-success btn-white btn-round btn-sm cs-open-modal"><?php echo plugin_lang_get( 'add_title' ) ?></button></div>
             <div class="widget-main no-padding">
-            <form id="customstatuses-colors" method="post" action="<?php echo plugin_page( 'config_update' ) ?>">
-                <?php echo form_security_field( 'plugin_CustomStatuses_colors' ) ?>
-                <input type="hidden" name="action" value="colors">
-            </form>
             <table class="table table-condensed table-hover cs-table">
                 <tbody>
                 <?php foreach ( $t_enum as $t_value => $t_name ): ?>
@@ -104,9 +102,7 @@ print_manage_menu( 'manage_plugin_page.php' );
                                 <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'shared_color' ),
                                     string_html_specialchars( implode( ', ', $t_shared[ $t_value ] ) ) ) ?></div>
                             <?php endif ?></td>
-                        <td class="cs-color"><input type="color" form="customstatuses-colors" data-status="<?php echo (int) $t_value ?>" data-code="<?php echo string_attribute( $t_name ) ?>"
-                                   name="colors[<?php echo (int) $t_value ?>]" title="<?php echo string_attribute( plugin_lang_get( 'col_color' ) ) ?>"
-                                   value="<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) ) ?>"></td>
+                        <td class="cs-color"><span class="cs-swatch" data-status="<?php echo (int) $t_value ?>" title="<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) ) ?>" style="background:<?php echo string_attribute( CustomStatusesPlugin::hex( get_status_color( $t_value, null, ALL_PROJECTS ) ) ) ?>"></span></td>
                         <td class="cs-actions">
                         <?php if ( isset( $t_overrides[ $t_value ] ) ): ?><span class="cs-muted" title="<?php echo string_attribute( plugin_lang_get( 'renamed' ) ) ?>">✎</span><?php endif ?>
                         <?php if ( $t_row ): ?>
@@ -127,10 +123,6 @@ print_manage_menu( 'manage_plugin_page.php' );
                 <?php endforeach ?>
                 </tbody>
             </table>
-            <div class="widget-toolbox padding-8 clearfix">
-                <span class="cs-muted"><?php echo plugin_lang_get( 'help_colors' ) ?></span>
-                <button type="submit" form="customstatuses-colors" class="btn btn-primary btn-white btn-round btn-sm pull-right"><?php echo plugin_lang_get( 'save_colors' ) ?></button>
-            </div>
         </div></div>
     </div>
     </div>
