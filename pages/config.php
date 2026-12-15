@@ -93,6 +93,7 @@ print_manage_menu( 'manage_plugin_page.php' );
                 <?php foreach ( $t_enum as $t_value => $t_name ): ?>
                     <?php $t_row = isset( $t_custom[ $t_value ] ) ? $t_custom[ $t_value ] : null; ?>
                     <tr<?php echo ( $t_edit && (int) $t_edit['value'] === (int) $t_value ) ? ' class="info"' : '' ?>>
+                        <td class="cs-id" title="<?php echo string_attribute( plugin_lang_get( 'col_id' ) ) ?>"><span class="cs-muted">#<?php echo (int) $t_value ?></span></td>
                         <td><?php echo CustomStatusesPlugin::pill( $t_value, $t_labels[ $t_value ] ) ?>
                             <?php if ( isset( $t_shared[ $t_value ] ) ): ?>
                                 <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'shared_color' ),
@@ -157,16 +158,29 @@ print_manage_menu( 'manage_plugin_page.php' );
                 </div>
 
                 <?php if ( !$t_edit ): ?>
-                <div class="cs-step">
+                <div class="cs-step cs-place">
                     <label class="cs-label"><span class="cs-num">2</span> <?php echo plugin_lang_get( 'step_position' ) ?></label>
-                    <select name="after" class="form-control input-sm">
-                        <?php foreach ( $t_enum as $t_value => $t_name ): ?>
-                            <option value="<?php echo (int) $t_value ?>"><?php echo plugin_lang_get( 'after' ) . ' ' . string_html_specialchars( $t_labels[ $t_value ] )
-                                . ( $t_value >= $t_resolved ? ' (' . plugin_lang_get( 'kind_resolved' ) . ')' : '' ) ?></option>
-                        <?php endforeach ?>
-                    </select>
+                    <div class="radio"><label>
+                        <input type="radio" class="ace" name="place" value="position" checked>
+                        <span class="lbl"> <?php echo plugin_lang_get( 'place_position' ) ?></span></label>
+                        <select name="after" class="form-control input-sm cs-after">
+                            <?php foreach ( $t_enum as $t_value => $t_name ): ?>
+                                <option value="<?php echo (int) $t_value ?>"><?php echo plugin_lang_get( 'after' ) . ' ' . string_html_specialchars( $t_labels[ $t_value ] )
+                                    . ' (#' . (int) $t_value . ')'
+                                    . ( $t_value >= $t_resolved ? ' (' . plugin_lang_get( 'kind_resolved' ) . ')' : '' ) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                    <div class="radio"><label>
+                        <input type="radio" class="ace" name="place" value="id">
+                        <span class="lbl"> <?php echo plugin_lang_get( 'place_id' ) ?></span></label>
+                        <input type="number" name="status_value" min="1" max="999" class="form-control input-sm cs-value" disabled
+                               placeholder="<?php echo string_attribute( plugin_lang_get( 'placeholder_id' ) ) ?>">
+                    </div>
                     <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'help_position' ),
                         string_html_specialchars( get_enum_element( 'status', $t_resolved ) ) ) ?></div>
+                    <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'help_id' ), (int) $t_resolved,
+                        string_html_specialchars( implode( ', ', CustomStatusesPlugin::used_values() ) ) ) ?></div>
                 </div>
                 <?php endif ?>
 

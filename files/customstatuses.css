@@ -21,3 +21,6 @@
 .cs-check { font-weight: normal; cursor: pointer; margin: 0; }
 .cs-check input { margin-right: 3px; vertical-align: middle; }
 .cs-buttons { border-top: 1px solid #eee; padding-top: 10px; }
+.cs-id { width: 1%; white-space: nowrap; }
+.cs-place .radio { margin: 4px 0; }
+.cs-place .cs-after, .cs-place .cs-value { margin: 2px 0 6px 24px; width: calc(100% - 24px); }

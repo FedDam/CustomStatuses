@@ -8,7 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Create issue statuses from the administration page: name, color, position ("right after …") and workflow
-  transitions. The internal code and the numeric value are computed from the name and the position.
+  transitions. The internal code is computed from the name; the numeric ID (1-999) is either computed from the
+  position or typed by the user: the two choices exclude each other, and an ID already in use is refused.
+- The numeric ID of every status is shown in the list.
 - Edit name, color and transitions of the statuses created by the plugin; delete them when no issue uses them
   (they are also removed from the workflow).
 - Color picker for every status, including the ones defined in the configuration, saved with a single button.

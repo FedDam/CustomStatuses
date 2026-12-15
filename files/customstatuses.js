@@ -29,6 +29,20 @@
             color.addEventListener('input', update);
             update();
         }
+        // Position or ID, never both: the radio chosen enables its field and disables the other one.
+        var radios = document.querySelectorAll('.cs-place input[name=place]');
+        var after = document.querySelector('.cs-after'), value = document.querySelector('.cs-value');
+        if (radios.length && after && value) {
+            var sync = function () {
+                var byId = document.querySelector('.cs-place input[name=place]:checked').value === 'id';
+                after.disabled = byId;
+                value.disabled = !byId;
+                value.required = byId;
+                if (byId) { value.focus(); }
+            };
+            for (var r = 0; r < radios.length; r++) { radios[r].addEventListener('change', sync); }
+            sync();
+        }
         var forms = document.querySelectorAll('form.cs-confirm');
         for (var k = 0; k < forms.length; k++) {
             forms[k].addEventListener('submit', function (e) {

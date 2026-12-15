@@ -21,9 +21,20 @@ if ( $t_action === 'add' || $t_action === 'update' ) {
     }
 
     if ( $t_action === 'add' ) {
-        $t_value = CustomStatusesPlugin::value_after( gpc_get_int( 'after', 0 ) );
-        if ( $t_value === null ) {
-            CustomStatusesPlugin::redirect( '&err=error_no_room' );
+        # Position and ID exclude each other: the form sends "place" = position or id, and only the chosen one counts.
+        if ( gpc_get_string( 'place', 'position' ) === 'id' ) {
+            $t_value = gpc_get_int( 'status_value', 0 );
+            if ( $t_value < 1 || $t_value > 999 ) {
+                CustomStatusesPlugin::redirect( '&err=error_id_range' );
+            }
+            if ( !CustomStatusesPlugin::value_is_valid( $t_value ) ) {
+                CustomStatusesPlugin::redirect( '&err=error_id_used' );
+            }
+        } else {
+            $t_value = CustomStatusesPlugin::value_after( gpc_get_int( 'after', 0 ) );
+            if ( $t_value === null ) {
+                CustomStatusesPlugin::redirect( '&err=error_no_room' );
+            }
         }
         # Code from the name; a number is added if another status already uses it.
         $t_base = CustomStatusesPlugin::code_from_label( $t_label );

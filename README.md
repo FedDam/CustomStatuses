@@ -18,8 +18,8 @@ MantisBT 2.0.0 or later. Tested on 2.0.0, 2.28.3 and 2.29.0 (PHP 7.0 to 8.3; the
 
 ## Usage
 
-- **New status:** name, color, position ("right after …") and workflow. The internal code and the numeric value
-  are computed from the name and the position; statuses from `bug_resolved_status_threshold` on count as resolved.
+- **New status:** name, color, position ("right after …") or your own numeric ID (1-999), and workflow. Position and ID
+  exclude each other. The internal code is computed from the name; the ID of every status is shown in the list; statuses from `bug_resolved_status_threshold` on count as resolved.
 - **Workflow:** when transitions are configured, choose in the same form which statuses lead to the new one and
   where it leads. When the workflow is free (no transitions), the new status shows up everywhere at once.
 - **Colors:** every status, including the ones defined in the configuration, has a color picker; one button saves

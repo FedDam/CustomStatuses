@@ -274,17 +274,28 @@ class CustomStatusesPlugin extends MantisPlugin {
         }
     }
 
-    /**
-     * Free value right after $p_after_value (halfway to the next status), or null if there is no room.
-     * The value decides the order of statuses and whether a status counts as resolved.
-     */
-    public static function value_after( $p_after_value ) {
+    /** Every status value in use in any project the plugin writes to, sorted. */
+    public static function used_values() {
         $t_used = array();
         foreach ( self::target_projects() as $t_project_id ) {
             $t_used += MantisEnum::getAssocArrayIndexedByValues( config_get( 'status_enum_string', null, NO_USER, $t_project_id ) );
         }
         $t_values = array_map( 'intval', array_keys( $t_used ) );
         sort( $t_values );
+        return $t_values;
+    }
+
+    /** true when $p_value can be used as the ID of a new status: 1..999 and not used by another status. */
+    public static function value_is_valid( $p_value ) {
+        return $p_value >= 1 && $p_value <= 999 && !in_array( $p_value, self::used_values(), true );
+    }
+
+    /**
+     * Free value right after $p_after_value (halfway to the next status), or null if there is no room.
+     * The value decides the order of statuses and whether a status counts as resolved.
+     */
+    public static function value_after( $p_after_value ) {
+        $t_values = self::used_values();
         $t_next = 1000;
         foreach ( $t_values as $t_v ) {
             if ( $t_v > $p_after_value ) {
