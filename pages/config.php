@@ -9,7 +9,7 @@ $t_page = plugin_page( 'config', true );
 
 
 $t_err = gpc_get_string( 'err', '' );
-if ( !in_array( $t_err, array( 'error_label', 'error_color', 'error_no_room', 'error_in_use' ), true ) ) {
+if ( !in_array( $t_err, array( 'error_label', 'error_color', 'error_no_room', 'error_in_use', 'error_id_range', 'error_id_used' ), true ) ) {
     $t_err = '';
 }
 $t_msg = gpc_get_string( 'msg', '' );
@@ -215,6 +215,6 @@ print_manage_menu( 'manage_plugin_page.php' );
     </div>
     </div>
 </div>
-<script src="<?php echo string_attribute( plugin_file( 'customstatuses.js' ) ) ?>"></script>
+<script src="<?php echo string_attribute( plugin_file( 'customstatuses.js' ) . '&v=' . filemtime( dirname( __DIR__ ) . '/files/customstatuses.js' ) ) ?>"></script>
 
 <?php layout_page_end(); ?>
