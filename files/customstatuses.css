@@ -35,3 +35,8 @@
 .cs-wide .widget-toolbox, .cs-buttons { text-align: right; }
 .cs-wide .widget-toolbox .cs-muted { float: left; margin-top: 5px; }
 .cs-wide .widget-toolbox .btn { margin-right: 0; margin-left: 6px; }
+.cs-place .cs-after { max-width: 100%; }
+.cs-idbox { margin-top: 6px; }
+.cs-idbox .cs-value { width: 120px; }
+.cs-advanced summary { cursor: pointer; margin-bottom: 6px; }
+.cs-advanced { border-top: 1px solid #eee; padding-top: 10px; }

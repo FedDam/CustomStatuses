@@ -63,18 +63,19 @@
             color.addEventListener('input', update);
             update();
         }
-        // Position or ID, never both: the radio chosen enables its field and disables the other one.
-        var radios = document.querySelectorAll('.cs-place input[name=place]');
-        var after = document.querySelector('.cs-after'), value = document.querySelector('.cs-value');
-        if (radios.length && after && value) {
+        // One drop-down: "right after <status>" or "an ID of my own" (which shows the number field).
+        var after = document.querySelector('.cs-after'), value = document.querySelector('.cs-value'),
+            placeField = document.querySelector('.cs-place-field'), idbox = document.querySelector('.cs-idbox');
+        if (after && value && placeField && idbox) {
             var sync = function () {
-                var byId = document.querySelector('.cs-place input[name=place]:checked').value === 'id';
-                after.disabled = byId;
+                var byId = after.value === 'id';
+                placeField.value = byId ? 'id' : 'position';
+                idbox.style.display = byId ? 'block' : 'none';
                 value.disabled = !byId;
                 value.required = byId;
                 if (byId) { value.focus(); }
             };
-            for (var r = 0; r < radios.length; r++) { radios[r].addEventListener('change', sync); }
+            after.addEventListener('change', sync);
             sync();
         }
         var forms = document.querySelectorAll('form.cs-confirm');
