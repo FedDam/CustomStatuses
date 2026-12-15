@@ -71,6 +71,7 @@
                 var byId = after.value === 'id';
                 placeField.value = byId ? 'id' : 'position';
                 idbox.style.display = byId ? 'block' : 'none';
+                value.style.display = byId ? 'block' : 'none';
                 value.disabled = !byId;
                 value.required = byId;
                 if (byId) { value.focus(); }

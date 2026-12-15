@@ -219,6 +219,7 @@ print_manage_menu( 'manage_plugin_page.php' );
                 <div class="cs-step cs-place">
                     <label class="cs-label"><?php echo plugin_lang_get( 'step_position' ) ?></label>
                     <input type="hidden" name="place" class="cs-place-field" value="<?php echo $t_in_place === 'id' ? 'id' : 'position' ?>">
+                    <div class="cs-row">
                     <select name="after" class="form-control input-sm cs-after">
                         <?php foreach ( $t_enum as $t_value => $t_name ): ?>
                             <option value="<?php echo (int) $t_value ?>"<?php echo $t_in_after === (int) $t_value ? ' selected' : '' ?>><?php echo plugin_lang_get( 'after' ) . ' ' . string_html_specialchars( $t_labels[ $t_value ] )
@@ -226,13 +227,12 @@ print_manage_menu( 'manage_plugin_page.php' );
                         <?php endforeach ?>
                         <option value="id"<?php echo $t_in_place === 'id' ? ' selected' : '' ?>><?php echo plugin_lang_get( 'place_id' ) ?></option>
                     </select>
-                    <div class="cs-idbox" style="display:none">
-                        <input type="number" name="status_value" min="1" max="999" class="form-control input-sm cs-value" disabled
-                               value="<?php echo string_attribute( $t_in_value ) ?>"
-                               placeholder="<?php echo string_attribute( plugin_lang_get( 'placeholder_id' ) ) ?>">
-                        <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'help_id' ), (int) $t_resolved,
-                            string_html_specialchars( implode( ', ', CustomStatusesPlugin::used_values() ) ) ) ?></div>
+                    <input type="number" name="status_value" min="1" max="999" class="form-control input-sm cs-value" disabled style="display:none"
+                           value="<?php echo string_attribute( $t_in_value ) ?>"
+                           placeholder="<?php echo string_attribute( plugin_lang_get( 'placeholder_id' ) ) ?>">
                     </div>
+                    <div class="cs-idbox cs-muted" style="display:none"><?php echo sprintf( plugin_lang_get( 'help_id' ), (int) $t_resolved,
+                        string_html_specialchars( implode( ', ', CustomStatusesPlugin::used_values() ) ) ) ?></div>
                     <div class="cs-muted"><?php echo sprintf( plugin_lang_get( 'help_position' ),
                         string_html_specialchars( get_enum_element( 'status', $t_resolved ) ) ) ?></div>
                 </div>
