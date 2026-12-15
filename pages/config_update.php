@@ -9,15 +9,16 @@ if ( $t_action === 'add' || $t_action === 'update' ) {
     form_security_validate( 'plugin_CustomStatuses_' . $t_action );
     $t_label = trim( gpc_get_string( 'label', '' ) );
     $t_color = trim( gpc_get_string( 'color', '#ffffff' ) );
+    $t_edit_id = $t_action === 'update' ? gpc_get_int( 'status_id', 0 ) : 0;
     $t_from  = CustomStatusesPlugin::values( 'from' );
     $t_to    = CustomStatusesPlugin::values( 'to' );
     form_security_purge( 'plugin_CustomStatuses_' . $t_action );
 
     if ( $t_label === '' || strpbrk( $t_label, ',:' ) !== false ) {
-        CustomStatusesPlugin::redirect( '&err=error_label' );
+        CustomStatusesPlugin::redirect_error( 'error_label', $t_edit_id );
     }
     if ( !preg_match( '/^#[0-9a-fA-F]{6}$/', $t_color ) ) {
-        CustomStatusesPlugin::redirect( '&err=error_color' );
+        CustomStatusesPlugin::redirect_error( 'error_color', $t_edit_id );
     }
 
     if ( $t_action === 'add' ) {
@@ -25,15 +26,15 @@ if ( $t_action === 'add' || $t_action === 'update' ) {
         if ( gpc_get_string( 'place', 'position' ) === 'id' ) {
             $t_value = gpc_get_int( 'status_value', 0 );
             if ( $t_value < 1 || $t_value > 999 ) {
-                CustomStatusesPlugin::redirect( '&err=error_id_range' );
+                CustomStatusesPlugin::redirect_error( 'error_id_range', $t_edit_id );
             }
             if ( !CustomStatusesPlugin::value_is_valid( $t_value ) ) {
-                CustomStatusesPlugin::redirect( '&err=error_id_used' );
+                CustomStatusesPlugin::redirect_error( 'error_id_used', $t_edit_id );
             }
         } else {
             $t_value = CustomStatusesPlugin::value_after( gpc_get_int( 'after', 0 ) );
             if ( $t_value === null ) {
-                CustomStatusesPlugin::redirect( '&err=error_no_room' );
+                CustomStatusesPlugin::redirect_error( 'error_no_room', $t_edit_id );
             }
         }
         # Code from the name; a number is added if another status already uses it.

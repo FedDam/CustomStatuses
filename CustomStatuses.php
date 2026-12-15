@@ -377,6 +377,23 @@ class CustomStatusesPlugin extends MantisPlugin {
         return array_map( 'intval', gpc_get_int_array( $p_field, array() ) );
     }
 
+    /**
+     * Back to the page with an error, keeping what the user typed: the values wait in the session and the
+     * page shows the form filled in again. $p_edit_id > 0 returns to the edit form of that status.
+     */
+    public static function redirect_error( $p_error, $p_edit_id = 0 ) {
+        session_set( 'customstatuses_form', array(
+            'label'        => trim( gpc_get_string( 'label', '' ) ),
+            'color'        => trim( gpc_get_string( 'color', '#ffffff' ) ),
+            'place'        => gpc_get_string( 'place', 'position' ) === 'id' ? 'id' : 'position',
+            'after'        => gpc_get_int( 'after', 0 ),
+            'status_value' => gpc_get_string( 'status_value', '' ),
+            'from'         => self::values( 'from' ),
+            'to'           => self::values( 'to' ),
+        ) );
+        self::redirect( '&err=' . $p_error . ( $p_edit_id > 0 ? '&status_id=' . (int) $p_edit_id : '' ) );
+    }
+
     public static function redirect( $p_query ) {
         print_header_redirect( plugin_page( 'config', true ) . $p_query );
     }
