@@ -52,12 +52,8 @@ class CustomStatusesPlugin extends MantisPlugin {
     public function hooks() {
         return array(
             'EVENT_CORE_READY' => 'inject_strings',
-            # MantisBT reloads custom_strings_inc.php (which may redefine the status names) every time a plugin asks for
-            # one of its own strings, undoing the names above: put them back just before the page content is drawn.
+            # Backup: if a language was loaded after the first injection, lock it too just before the page is drawn.
             'EVENT_LAYOUT_CONTENT_BEGIN' => 'inject_strings',
-            'EVENT_VIEW_BUG_DETAILS' => 'inject_strings',
-            'EVENT_VIEW_BUG_EXTRA' => 'inject_strings',
-            'EVENT_VIEW_BUGNOTES_START' => 'inject_strings',
         );
     }
 
@@ -84,9 +80,20 @@ class CustomStatusesPlugin extends MantisPlugin {
         global $g_lang_strings;
         lang_ensure_loaded( $p_lang );
 
+        # MantisBT re-reads custom_strings_inc.php (which may redefine the status names) every time ANY plugin asks for one of
+        # its own strings, putting the original names back. The strings written here are locked, so nothing can undo them:
+        # every page and every plugin, ours or not, sees the names set here.
+        if ( !isset( $g_lang_strings[ $p_lang ] ) ) {
+            $g_lang_strings[ $p_lang ] = array();
+        }
+        if ( !( $g_lang_strings[ $p_lang ] instanceof CustomStatusesLangStrings ) ) {
+            $g_lang_strings[ $p_lang ] = new CustomStatusesLangStrings( $g_lang_strings[ $p_lang ] );
+        }
+        $t_lang_strings = $g_lang_strings[ $p_lang ];
+
         $t_italian = ( $p_lang === 'italian' );
-        $t_localized = isset( $g_lang_strings[ $p_lang ]['status_enum_string'] )
-            ? MantisEnum::getAssocArrayIndexedByValues( $g_lang_strings[ $p_lang ]['status_enum_string'] )
+        $t_localized = isset( $t_lang_strings['status_enum_string'] )
+            ? MantisEnum::getAssocArrayIndexedByValues( $t_lang_strings['status_enum_string'] )
             : array();
 
         # Names given to statuses MantisBT already has: same treatment, they only change what is shown.
@@ -112,15 +119,15 @@ class CustomStatusesPlugin extends MantisPlugin {
             if ( $t_shared_code ) {
                 continue;
             }
-            $g_lang_strings[ $p_lang ][ $t_key . '_bug_title' ]  = ( $t_italian ? 'Passa a ' : 'Change to ' ) . $t_label;
-            $g_lang_strings[ $p_lang ][ $t_key . '_bug_button' ] = $t_label;
-            $g_lang_strings[ $p_lang ][ 'email_notification_title_for_status_bug_' . $t_key ] = $t_italian
+            $t_lang_strings->lock( $t_key . '_bug_title', ( $t_italian ? 'Passa a ' : 'Change to ' ) . $t_label );
+            $t_lang_strings->lock( $t_key . '_bug_button', $t_label );
+            $t_lang_strings->lock( 'email_notification_title_for_status_bug_' . $t_key, $t_italian
                 ? 'Il ticket è passato in stato ' . $t_label . '.'
-                : 'The issue is now ' . $t_label . '.';
+                : 'The issue is now ' . $t_label . '.' );
         }
 
         ksort( $t_localized );
-        $g_lang_strings[ $p_lang ]['status_enum_string'] = self::enum_string( $t_localized );
+        $t_lang_strings->lock( 'status_enum_string', self::enum_string( $t_localized ) );
 
         # Statuses defined only in the configuration often lack the strings MantisBT looks up for them
         # (the email title then shows the raw key): default texts, never overriding existing ones.
@@ -136,8 +143,8 @@ class CustomStatusesPlugin extends MantisPlugin {
                     : 'The issue is now ' . $t_label . '.',
             );
             foreach ( $t_defaults as $t_string => $t_text ) {
-                if ( !isset( $g_lang_strings[ $p_lang ][ $t_string ] ) ) {
-                    $g_lang_strings[ $p_lang ][ $t_string ] = $t_text;
+                if ( !isset( $t_lang_strings[ $t_string ] ) ) {
+                    $t_lang_strings[ $t_string ] = $t_text;
                 }
             }
         }
@@ -455,5 +462,23 @@ class CustomStatusesPlugin extends MantisPlugin {
         $t_result = db_query( 'SELECT COUNT(*) FROM ' . db_get_table( 'bug' ) . ' WHERE status = ' . db_param(),
             array( (int) $p_value ) );
         return (int) db_result( $t_result );
+    }
+}
+
+/** The strings of one language: the ones CustomStatuses sets are locked, so a later reload of the language cannot undo them. */
+class CustomStatusesLangStrings extends ArrayObject {
+    private $locked = array();
+
+    public function lock( $p_key, $p_value ) {
+        $this->locked[ $p_key ] = true;
+        parent::offsetSet( $p_key, $p_value );
+    }
+
+    #[\ReturnTypeWillChange]
+    public function offsetSet( $p_key, $p_value ) {
+        if ( $p_key !== null && isset( $this->locked[ $p_key ] ) ) {
+            return;
+        }
+        parent::offsetSet( $p_key, $p_value );
     }
 }
