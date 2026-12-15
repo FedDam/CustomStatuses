@@ -52,6 +52,12 @@ class CustomStatusesPlugin extends MantisPlugin {
     public function hooks() {
         return array(
             'EVENT_CORE_READY' => 'inject_strings',
+            # MantisBT reloads custom_strings_inc.php (which may redefine the status names) every time a plugin asks for
+            # one of its own strings, undoing the names above: put them back just before the page content is drawn.
+            'EVENT_LAYOUT_CONTENT_BEGIN' => 'inject_strings',
+            'EVENT_VIEW_BUG_DETAILS' => 'inject_strings',
+            'EVENT_VIEW_BUG_EXTRA' => 'inject_strings',
+            'EVENT_VIEW_BUGNOTES_START' => 'inject_strings',
         );
     }
 
@@ -61,7 +67,10 @@ class CustomStatusesPlugin extends MantisPlugin {
 
     /** Adds the texts of the custom statuses to the languages that pages and emails will use. */
     public function inject_strings( $p_event ) {
-        $t_statuses = self::all_statuses();
+        static $t_statuses = null;   # read once per request: this runs on several events
+        if ( $t_statuses === null ) {
+            $t_statuses = self::all_statuses();
+        }
         $t_langs = array_unique( array( lang_get_current(), 'english', 'italian', config_get_global( 'default_language' ) ) );
         foreach ( $t_langs as $t_lang ) {
             if ( $t_lang === 'auto' || !lang_language_exists( $t_lang ) ) {
@@ -82,7 +91,11 @@ class CustomStatusesPlugin extends MantisPlugin {
 
         # Names given to statuses MantisBT already has: same treatment, they only change what is shown.
         $t_renamed = array();
-        foreach ( self::overrides() as $t_value => $t_label ) {
+        static $t_overrides = null;
+        if ( $t_overrides === null ) {
+            $t_overrides = self::overrides();
+        }
+        foreach ( $t_overrides as $t_value => $t_label ) {
             $t_renamed[] = array( 'value' => $t_value, 'label' => $t_label, 'name' => MantisEnum::getLabel( config_get( 'status_enum_string' ), $t_value ) );
         }
         # Two statuses can share one code (65 and 76 on some instances): the strings MantisBT looks up by code
