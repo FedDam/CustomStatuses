@@ -16,6 +16,47 @@ MantisBT 2.0.0 o successivo. Provato su 2.0.0, 2.28.3 e 2.29.0 (PHP da 7.0 a 8.3
 2. Installarla da *Gestione → Plugin*.
 3. Aprire la pagina di configurazione (serve `manage_plugin_threshold`, di default amministratore).
 
+## Guida passo passo
+
+Con le schermate di MantisBT 2.29.
+
+### 1. Installa il plugin
+
+1. Copia la cartella `CustomStatuses` nella cartella `plugins/` di MantisBT (oppure scompatta lì la release che hai scaricato).
+2. Entra come amministratore e apri **Gestisci → Gestisci plugin**. Sotto *Plugin disponibili* premi **Installa** nella riga di **Stati personalizzati**.
+
+![Plugin disponibili](docs/images/it/manage_plugins_available.png)
+
+3. Il plugin compare ora tra i *Plugin installati*. Clicca sul suo nome per aprire le impostazioni.
+
+![Plugin installati](docs/images/it/manage_plugins_installed.png)
+
+### 2. Guarda gli stati che hai
+
+La pagina delle impostazioni elenca ogni stato: ID, codice interno, nome come lo vedono le persone e colore. Gli stati che MantisBT ha già sono segnati "di sistema" e con **Modifica** si possono rinominare o ricolorare.
+
+![Elenco degli stati](docs/images/it/cs_list.png)
+
+### 3. Crea uno stato
+
+Premi **Nuovo stato**.
+
+1. **Nome e colore.** Scrivi il nome e scegli il colore con il quadratino accanto: la pastiglia mostra il risultato mentre lo fai.
+2. **Dove va?** Scegli la posizione ("Subito dopo …"). L'ordine degli stati decide l'ordine nei menu e nei filtri; dallo stato *risolto* in poi gli stati contano come risolti. La posizione non si può cambiare dopo.
+3. **Avanzate** (facoltativo): quali stati portano al nuovo e dove porta, se il tuo flusso ha delle transizioni. Con il flusso libero il nuovo stato compare dappertutto.
+
+![Nuovo stato](docs/images/it/cs_new_status.png)
+
+Premi **Crea stato**.
+
+### 4. Controlla il risultato
+
+I nuovi stati sono nell'elenco, nella posizione scelta, e nella barra dell'ordine in fondo alla pagina. Da ora sono disponibili nelle pagine dei ticket, nei menu e nei filtri.
+
+![Elenco dopo aver creato due stati](docs/images/it/cs_list_after.png)
+
+Per mostrare ad alcuni utenti uno stato diverso da quello vero (per esempio "In revisione" come "In corso" per i clienti) usa [StatusMapper](https://github.com/FedDam/StatusMapper).
+
 ## Uso
 
 - **Nuovo stato:** nome, colore, posizione ("subito dopo …") e flusso. Codice interno e valore numerico vengono
